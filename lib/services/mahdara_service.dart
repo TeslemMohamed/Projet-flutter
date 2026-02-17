@@ -2,20 +2,31 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../model/mahdara_model.dart';
 
 class MahdaraService {
-  final _db = FirebaseFirestore.instance;
-  
-  Future<List<MahdaraModel>> getMahdaras() async {
-    final snapshot = await _db.collection('mahdaras').get();
+  final FirebaseFirestore _db = FirebaseFirestore.instance;
 
-    return snapshot.docs
-        .map((doc) => MahdaraModel.fromMap(doc.data(), doc.id))
-        .toList();
+  // ==============================
+  // جلب كل المحاضر
+  // ==============================
+  Future<List<MahdaraModel>> getMahdaras() async {
+    try {
+      final snapshot = await _db.collection('mahdaras').get();
+
+      return snapshot.docs
+          .map((doc) => MahdaraModel.fromMap(doc.data(), doc.id))
+          .toList();
+    } catch (e) {
+      print('خطأ في جلب المحاضر: $e');
+      return [];
+    }
   }
 
+  // ==============================
+  // جلب اسم المحضرة فقط
+  // ==============================
   Future<String> getMahdaraName(String mahdaraId) async {
     try {
       final doc = await _db.collection('mahdaras').doc(mahdaraId).get();
-      
+
       if (doc.exists && doc.data() != null) {
         return doc.data()!['name']?.toString() ?? 'محضرة غير معروفة';
       }
@@ -25,30 +36,14 @@ class MahdaraService {
       return 'خطأ في تحميل البيانات';
     }
   }
-  Future<int> getStudentsCount(String mahdaraId) async {
-  final snapshot = await FirebaseFirestore.instance
-      .collection('students')
-      .where('mahdaraId', isEqualTo: mahdaraId)
-      .get();
-  return snapshot.docs.length;
-}
-Future<List<MahdaraModel>> getMahdarasWithCounts() async {
-  final mahdaras = await getMahdaras();
-  for (var m in mahdaras) {
-    m.studentsCount = await getStudentsCount(m.id); // maintenant OK
-  }
-  return mahdaras;
-}
 
-
-
-
-
-  // دالة إضافية للحصول على بيانات المحضرة كاملة
+  // ==============================
+  // جلب محضرة بواسطة ID
+  // ==============================
   Future<MahdaraModel?> getMahdaraById(String mahdaraId) async {
     try {
       final doc = await _db.collection('mahdaras').doc(mahdaraId).get();
-      
+
       if (doc.exists && doc.data() != null) {
         return MahdaraModel.fromMap(doc.data()!, doc.id);
       }
@@ -59,17 +54,47 @@ Future<List<MahdaraModel>> getMahdarasWithCounts() async {
     }
   }
 
-  // دالة للحصول على عدد الطلاب في محضرة معينة
-  Future<int> getMahdaraStudentsCount(String mahdaraId) async {
+  // ==============================
+  // جلب عدد الطلاب في محضرة
+  // ==============================
+  Future<int> getStudentsCount(String mahdaraId) async {
     try {
       final snapshot = await _db
           .collection('students')
           .where('mahdaraId', isEqualTo: mahdaraId)
           .get();
+
       return snapshot.docs.length;
     } catch (e) {
       print('خطأ في جلب عدد الطلاب: $e');
       return 0;
+    }
+  }
+Future<void> assignTeacher(String mahdaraId, String teacherId) async {
+  try {
+    await _db.collection('mahdaras').doc(mahdaraId).update({
+      'teacherId': teacherId,
+    });
+  } catch (e) {
+    print('خطأ في ربط المعلم بالمحضرة: $e');
+  }
+}
+  // ==============================
+  // جلب المحاضر مع عدد الطلاب
+  // ==============================
+  Future<List<MahdaraModel>> getMahdarasWithCounts() async {
+    try {
+      final mahdaras = await getMahdaras();
+
+      for (var mahdara in mahdaras) {
+        mahdara.studentsCount =
+            await getStudentsCount(mahdara.id);
+      }
+
+      return mahdaras;
+    } catch (e) {
+      print('خطأ في جلب المحاضر مع العدد: $e');
+      return [];
     }
   }
 }

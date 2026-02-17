@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:projet_flutter/services/mahdara_service.dart';
 import 'package:provider/provider.dart';
 import '../provider/auth_provider.dart';
-
+import '../model/mahdara_model.dart';
+import 'parent/teacher_choose_mahdara_screen.dart';
 class LoginScreen extends StatelessWidget {
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
+
+  LoginScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -213,9 +217,42 @@ class LoginScreen extends StatelessWidget {
                             );
 
                             if (success) {
-                              Navigator.pushReplacementNamed(
-                                  context, '/mahdara_list');
-                            }
+  final user = auth.user;
+
+  if (user != null && user.role == "teacher") {
+
+    final mahdaras = await MahdaraService().getMahdaras();
+    final teacherMahdara = mahdaras.firstWhere(
+      (m) => m.teacherId == user.uid,
+      orElse: () => MahdaraModel.empty(),
+    );
+
+    if (teacherMahdara.id.isNotEmpty) {
+      // لديه محضرة
+      Navigator.pushReplacementNamed(
+        context,
+        '/teacher_students',
+        arguments: {
+          'mahdaraId': teacherMahdara.id,
+        },
+      );
+    } else {
+      // لا يملك محضرة
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const TeacherChooseMahdaraScreen(),
+        ),
+      );
+    }
+
+  } else {
+    Navigator.pushReplacementNamed(
+      context,
+      '/mahdara_list',
+    );
+  }
+}
                           },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.blue,
@@ -354,3 +391,4 @@ class LoginScreen extends StatelessWidget {
     );
   }
 }
+

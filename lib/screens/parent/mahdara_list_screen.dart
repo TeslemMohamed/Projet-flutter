@@ -22,9 +22,13 @@ class MahdaraListScreen extends StatelessWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.blue),
-          onPressed: () => Navigator.pop(context),
-        ),
+  icon: const Icon(Icons.arrow_back, color: Colors.blue),
+  onPressed: () => Navigator.pushNamedAndRemoveUntil(
+    context,
+    '/login',
+    (route) => false,
+  ),
+),
       ),
       body: Container(
         decoration: const BoxDecoration(
@@ -37,230 +41,211 @@ class MahdaraListScreen extends StatelessWidget {
             ],
           ),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header Section
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 50,
-                        height: 50,
-                        decoration: BoxDecoration(
-                          color: Colors.green.shade50,
-                          borderRadius: BorderRadius.circular(15),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.green.withOpacity(0.1),
-                              blurRadius: 5,
-                              spreadRadius: 1,
-                            ),
-                          ],
-                        ),
-                        child: Icon(
-                          Icons.school_rounded,
-                          size: 28,
-                          color: Colors.green.shade800,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      const Expanded(
-                        child: Text(
-                          "اختر المحضرة المناسبة لطفلك",
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF1B5E20),
-                          ),
-                          
-                        ),
-                      ),
-                    ],
-
-                  ),
-                  ElevatedButton(
-  onPressed: () {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => const ParentChildrenScreen(),
-      ),
-    );
-  },
-  child: const Text("عرض أبنائي"),
-),
-
-                  const SizedBox(height: 12),
-                  const Text(
-                    "انقر على المحضرة لبدء تسجيل طفلك و متابعة تقدمه",
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Colors.grey,
-                      height: 1.5,
+        child: FutureBuilder<List<MahdaraModel>>(
+          // Utiliser getMahdarasWithCounts pour tout charger en une fois
+          future: service.getMahdarasWithCounts(),
+          builder: (context, snapshot) {
+            // État de chargement
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    CircularProgressIndicator(
+                      color: Colors.green,
+                      strokeWidth: 3,
                     ),
-                  ),
-                ],
-              ),
-            ),
-            
-
-            // Stats Card
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(15),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.grey.withOpacity(0.1),
-                    blurRadius: 10,
-                    spreadRadius: 2,
-                  ),
-                ],
-              ),
-              child: FutureBuilder<List<MahdaraModel>>(
-                future: service.getMahdarasWithCounts(),
-                builder: (context, snapshot) {
-                  if (snapshot.hasData && snapshot.data!.isNotEmpty) {
-                    final mahdaras = snapshot.data!;
-                    
-                    final totalMahdaras = mahdaras.length;
-                    
-                    // حساب إجمالي الطلاب بشكل صحيح
-                    
-                  final totalStudents = mahdaras.fold<int>(
-                  0, (sum, m) => sum + (m.studentsCount ?? 0));
-                    
-                    // حساب متوسط السعر
-                    double totalPrice = 0;
-                    for (var m in mahdaras) {
-                      totalPrice += m.price.toDouble();
-                    }
-                    final averagePrice = (totalPrice / totalMahdaras).toInt();
-                    
-                    
-                    return Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        _buildStatItem(
-                          Icons.school_rounded,
-                          "المحاضر المتاحة",
-                          totalMahdaras.toString(),
-                          Colors.blue,
-                        ),
-                        _buildStatItem(
-                          Icons.people_rounded,
-                          "إجمالي التسجيلات",
-                          totalStudents.toString(),
-                          Colors.green,
-                        ),
-                        _buildStatItem(
-                          Icons.monetization_on_rounded,
-                          "متوسط السعر",
-                          "$averagePrice أوقية",
-                          Colors.orange,
-                        ),
-                      ],
-                    );
-                  }
-                  
-                  return Center(
-                    child: Text(
-                      "لا توجد بيانات متاحة",
+                    SizedBox(height: 20),
+                    Text(
+                      "جاري تحميل المحاضر...",
                       style: TextStyle(
-                        color: Colors.grey.shade600,
-                        fontSize: 14,
+                        fontSize: 16,
+                        color: Colors.grey,
                       ),
                     ),
-                  );
-                },
-              ),
-            ),
+                  ],
+                ),
+              );
+            }
 
-            // Mahdaras List
-            Expanded(
-              child: FutureBuilder<List<MahdaraModel>>(
-                future: service.getMahdaras(),
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          CircularProgressIndicator(
-                            color: Colors.green,
-                            strokeWidth: 3,
-                          ),
-                          SizedBox(height: 20),
-                          Text(
-                            "جاري تحميل المحاضر...",
-                            style: TextStyle(
-                              fontSize: 16,
-                              color: Colors.grey,
-                            ),
-                          ),
-                        ],
+            // Erreur ou données vides
+            if (!snapshot.hasData || snapshot.data!.isEmpty) {
+              return Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      width: 100,
+                      height: 100,
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade100,
+                        borderRadius: BorderRadius.circular(20),
                       ),
-                    );
-                  }
+                      child: Icon(
+                        Icons.school_rounded,
+                        size: 50,
+                        color: Colors.grey.shade400,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    const Text(
+                      "لا توجد محاضر متاحة حالياً",
+                      style: TextStyle(
+                        fontSize: 18,
+                        color: Colors.grey,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    const Text(
+                      "يرجى المحاولة لاحقاً",
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Colors.grey,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }
 
-                  if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                    return Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
+            // Données disponibles
+            final mahdaras = snapshot.data!;
+            
+            // Calculer les statistiques
+            final totalMahdaras = mahdaras.length;
+            final totalStudents = mahdaras.fold<int>(
+              0, (sum, m) => sum + (m.studentsCount ?? 0)
+            );
+            
+            // Calculer le prix moyen
+            double totalPrice = 0;
+            for (var m in mahdaras) {
+              totalPrice += m.price.toDouble();
+            }
+            final averagePrice = totalMahdaras > 0 
+                ? (totalPrice / totalMahdaras).round() 
+                : 0;
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Header Section
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
                         children: [
                           Container(
-                            width: 100,
-                            height: 100,
+                            width: 50,
+                            height: 50,
                             decoration: BoxDecoration(
-                              color: Colors.grey.shade100,
-                              borderRadius: BorderRadius.circular(20),
+                              color: Colors.green.shade50,
+                              borderRadius: BorderRadius.circular(15),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.grey.withOpacity(0.1),
-                                  blurRadius: 10,
-                                  spreadRadius: 2,
+                                  color: Colors.green.withOpacity(0.1),
+                                  blurRadius: 5,
+                                  spreadRadius: 1,
                                 ),
                               ],
                             ),
                             child: Icon(
                               Icons.school_rounded,
-                              size: 50,
-                              color: Colors.grey.shade400,
+                              size: 28,
+                              color: Colors.green.shade800,
                             ),
                           ),
-                          const SizedBox(height: 20),
-                          const Text(
-                            "لا توجد محاضر متاحة حالياً",
-                            style: TextStyle(
-                              fontSize: 18,
-                              color: Colors.grey,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          const Text(
-                            "يرجى المحاولة لاحقاً",
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: Colors.grey,
+                          const SizedBox(width: 12),
+                          const Expanded(
+                            child: Text(
+                              "اختر المحضرة المناسبة لطفلك",
+                              style: TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF1B5E20),
+                              ),
                             ),
                           ),
                         ],
-                        
                       ),
-                    );
-                  }
+                      const SizedBox(height: 12),
+                      ElevatedButton(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const ParentChildrenScreen(),
+                            ),
+                          );
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.green,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: const Text("عرض أبنائي"),
+                      ),
+                      const SizedBox(height: 12),
+                      const Text(
+                        "انقر على المحضرة لبدء تسجيل طفلك و متابعة تقدمه",
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: Colors.grey,
+                          height: 1.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
 
-                  final mahdaras = snapshot.data!;
+                // Stats Card
+                Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(15),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.grey.withOpacity(0.1),
+                        blurRadius: 10,
+                        spreadRadius: 2,
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      _buildStatItem(
+                        Icons.school_rounded,
+                        "المحاضر المتاحة",
+                        totalMahdaras.toString(),
+                        Colors.blue,
+                      ),
+                      _buildStatItem(
+                        Icons.people_rounded,
+                        "إجمالي التسجيلات",
+                        totalStudents.toString(),
+                        Colors.green,
+                      ),
+                      _buildStatItem(
+                        Icons.monetization_on_rounded,
+                        "متوسط السعر",
+                        "$averagePrice أوقية",
+                        Colors.orange,
+                      ),
+                    ],
+                  ),
+                ),
 
-                  return ListView.builder(
+                // Mahdaras List
+                Expanded(
+                  child: ListView.builder(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 20,
                       vertical: 20,
@@ -270,11 +255,11 @@ class MahdaraListScreen extends StatelessWidget {
                       final m = mahdaras[index];
                       return _buildMahdaraCard(context, m);
                     },
-                  );
-                },
-              ),
-            ),
-          ],
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -437,7 +422,7 @@ class MahdaraListScreen extends StatelessWidget {
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              "عدد الطلاب: ${mahdara.studentsCount!.toInt()}",
+                              "عدد الطلاب: ${mahdara.studentsCount}",
                               style: TextStyle(
                                 fontSize: 14,
                                 color: Colors.blue.shade800,
