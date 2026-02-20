@@ -355,30 +355,25 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                               );
 
                               // إضافة الطالب إلى Firestore
-                              await StudentService().addStudent(student);
+                             // await StudentService().addStudent(student);
+                            final studentId = await StudentService().addStudent(student);
 
-                              // Si l'enfant a des sourates, on les initialise
-                              if (_hasExistingSurahs && _existingSurahsCount > 0) {
-                                await StudentService().initializeSurahs(
-                                  student.id, 
-                                  10
-                                );
-                                
-                                // Marquer les sourates comme mémorisées
-                                for (int i = 0; i < _existingSurahsCount; i++) {
-                                  if (i < StudentService.allSurahs.length) {
-                                    await StudentService().updateSurahProgress(
-                                      student.id,
-                                      StudentService.allSurahs[i],
-                                      true,
-                                      notes: "مضافة عند التسجيل",
-                                    );
-                                  }
-                                }
-                              } else {
-                                // Initialiser les sourates à zéro
-                                await StudentService().initializeSurahs(student.id, 10);
-                              }
+if (_hasExistingSurahs && _existingSurahsCount > 0) {
+  await StudentService().initializeSurahs(studentId, 10);
+
+  for (int i = 0; i < _existingSurahsCount; i++) {
+    if (i < StudentService.allSurahs.length) {
+      await StudentService().updateSurahProgress(
+        studentId,
+        StudentService.allSurahs[i],
+        true,
+        notes: "مضافة عند التسجيل",
+      );
+    }
+  }
+} else {
+  await StudentService().initializeSurahs(studentId, 10);
+}
 
                               // عرض رسالة نجاح
                               _showSuccessDialog(context);

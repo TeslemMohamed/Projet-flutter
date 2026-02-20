@@ -4,385 +4,254 @@ import 'package:provider/provider.dart';
 import '../provider/auth_provider.dart';
 import '../model/mahdara_model.dart';
 import 'parent/teacher_choose_mahdara_screen.dart';
-class LoginScreen extends StatelessWidget {
+
+class LoginScreen extends StatefulWidget {
+  const LoginScreen({super.key});
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
+  bool obscurePassword = true;
 
-  LoginScreen({super.key});
+  static const primaryColor = Color(0xFF4F46E5);
+  static const accentColor = Color(0xFF6366F1);
+  static const backgroundColor = Color(0xFFF5F7FA);
 
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          "Connexion",
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 24,
-          ),
-        ),
-        centerTitle: true,
-        elevation: 0,
-        backgroundColor: Colors.transparent,
-      ),
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Colors.blue.shade50,
-              Colors.white,
-            ],
-          ),
-        ),
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: backgroundColor,
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
             child: Column(
               children: [
-                
-                Center(
-                child: Container(
-                  width: 100,
-                  height: 100,
+
+                const SizedBox(height: 30),
+
+                // الشعار
+                Container(
+                  width: 110,
+                  height: 110,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF0F9F0),
-                    borderRadius: BorderRadius.circular(20),
+                    gradient: const LinearGradient(
+                      colors: [primaryColor, accentColor],
+                    ),
+                    borderRadius: BorderRadius.circular(25),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.green.withOpacity(0.1),
-                        blurRadius: 10,
-                        spreadRadius: 2,
+                        color: primaryColor.withOpacity(0.3),
+                        blurRadius: 20,
+                        offset: const Offset(0, 10),
                       ),
                     ],
                   ),
                   child: const Icon(
                     Icons.menu_book_rounded,
-                    size: 50,
-                    color: Color(0xFF2E7D32),
+                    size: 55,
+                    color: Colors.white,
                   ),
                 ),
-              ),
 
-                // Welcome Text
+                const SizedBox(height: 30),
+
                 const Text(
-                  "Bienvenue",
+                  "مرحباً بكم",
                   style: TextStyle(
-                    fontSize: 32,
+                    fontSize: 30,
                     fontWeight: FontWeight.bold,
-                    color: Colors.blue,
+                    color: primaryColor,
                   ),
                 ),
+
                 const SizedBox(height: 8),
-                const Text(
-                  "Connectez-vous pour accéder à votre compte",
+
+                Text(
+                  "سجّل الدخول للوصول إلى حسابك",
                   style: TextStyle(
-                    fontSize: 16,
-                    color: Colors.grey,
+                    fontSize: 15,
+                    color: Colors.grey.shade600,
                   ),
                   textAlign: TextAlign.center,
                 ),
+
                 const SizedBox(height: 40),
 
-                // Email Field
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.1),
-                        blurRadius: 10,
-                        spreadRadius: 1,
-                      ),
-                    ],
-                  ),
-                  child: TextField(
-                    controller: emailController,
-                    decoration: const InputDecoration(
-                      labelText: "Email",
-                      hintText: "Entrez votre email",
-                      prefixIcon: Icon(
-                        Icons.email,
-                        color: Colors.blue,
-                      ),
-                      border: InputBorder.none,
-                      contentPadding: EdgeInsets.all(16),
-                    ),
-                    keyboardType: TextInputType.emailAddress,
-                  ),
+                // البريد الإلكتروني
+                _buildTextField(
+                  controller: emailController,
+                  hint: "البريد الإلكتروني",
+                  icon: Icons.email_outlined,
                 ),
+
                 const SizedBox(height: 20),
 
-                // Password Field
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.1),
-                        blurRadius: 10,
-                        spreadRadius: 1,
-                      ),
-                    ],
-                  ),
-                  child: TextField(
-                    controller: passwordController,
-                    obscureText: true,
-                    decoration: const InputDecoration(
-                      labelText: "Mot de passe",
-                      hintText: "Entrez votre mot de passe",
-                      prefixIcon: Icon(
-                        Icons.lock,
-                        color: Colors.blue,
-                      ),
-                      suffixIcon: Icon(
-                        Icons.visibility_off,
-                        color: Colors.grey,
-                      ),
-                      border: InputBorder.none,
-                      contentPadding: EdgeInsets.all(16),
-                    ),
-                  ),
+                // كلمة المرور
+                _buildTextField(
+                  controller: passwordController,
+                  hint: "كلمة المرور",
+                  icon: Icons.lock_outline,
+                  isPassword: true,
                 ),
 
-                // Forgot Password
-                Container(
-                  alignment: Alignment.centerRight,
-                  margin: const EdgeInsets.only(top: 12),
+                const SizedBox(height: 15),
+
+                // نسيت كلمة المرور
+                Align(
+                  alignment: Alignment.centerLeft,
                   child: TextButton(
                     onPressed: () async {
                       if (emailController.text.isNotEmpty) {
                         await auth.forgotPassword(emailController.text);
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: const Text(
-                              "Email de réinitialisation envoyé",
-                              style: TextStyle(color: Colors.white),
-                            ),
+                          const SnackBar(
+                            content: Text("تم إرسال رابط إعادة تعيين كلمة المرور"),
                             backgroundColor: Colors.green,
-                            behavior: SnackBarBehavior.floating,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
                           ),
                         );
                       } else {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: const Text(
-                              "Veuillez entrer votre email",
-                              style: TextStyle(color: Colors.white),
-                            ),
+                          const SnackBar(
+                            content: Text("يرجى إدخال البريد الإلكتروني أولاً"),
                             backgroundColor: Colors.orange,
-                            behavior: SnackBarBehavior.floating,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
                           ),
                         );
                       }
                     },
-                    style: TextButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                    ),
                     child: const Text(
-                      "Mot de passe oublié ?",
+                      "نسيت كلمة المرور؟",
                       style: TextStyle(
-                        color: Colors.blue,
+                        color: primaryColor,
                         fontWeight: FontWeight.w500,
-                        decoration: TextDecoration.underline,
                       ),
                     ),
                   ),
                 ),
 
-                const SizedBox(height: 30),
+                const SizedBox(height: 25),
 
-                // Login Button
+                // زر تسجيل الدخول
                 SizedBox(
                   width: double.infinity,
-                  height: 56,
+                  height: 55,
                   child: ElevatedButton(
                     onPressed: auth.isLoading
                         ? null
                         : () async {
                             bool success = await auth.login(
-                              email: emailController.text,
-                              password: passwordController.text,
+                              email: emailController.text.trim(),
+                              password: passwordController.text.trim(),
                             );
 
                             if (success) {
-  final user = auth.user;
+                              final user = auth.user;
 
-  if (user != null && user.role == "teacher") {
+                              if (user != null && user.role == "teacher") {
+                                final mahdaras =
+                                    await MahdaraService().getMahdaras();
 
-    final mahdaras = await MahdaraService().getMahdaras();
-    final teacherMahdara = mahdaras.firstWhere(
-      (m) => m.teacherId == user.uid,
-      orElse: () => MahdaraModel.empty(),
-    );
+                                final teacherMahdara = mahdaras.firstWhere(
+                                  (m) => m.teacherId == user.uid,
+                                  orElse: () => MahdaraModel.empty(),
+                                );
 
-    if (teacherMahdara.id.isNotEmpty) {
-      // لديه محضرة
-      Navigator.pushReplacementNamed(
-        context,
-        '/teacher_students',
-        arguments: {
-          'mahdaraId': teacherMahdara.id,
-        },
-      );
-    } else {
-      // لا يملك محضرة
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (_) => const TeacherChooseMahdaraScreen(),
-        ),
-      );
-    }
-
-  } else {
-    Navigator.pushReplacementNamed(
-      context,
-      '/mahdara_list',
-    );
-  }
-}
+                                if (teacherMahdara.id.isNotEmpty) {
+                                  Navigator.pushReplacementNamed(
+                                    context,
+                                    '/teacher_students',
+                                    arguments: {
+                                      'mahdaraId': teacherMahdara.id,
+                                    },
+                                  );
+                                } else {
+                                  Navigator.pushReplacement(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          const TeacherChooseMahdaraScreen(),
+                                    ),
+                                  );
+                                }
+                              } else {
+                                Navigator.pushReplacementNamed(
+                                    context, '/mahdara_list');
+                              }
+                            }
                           },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blue,
+                      padding: EdgeInsets.zero,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(15),
                       ),
-                      elevation: 3,
-                      shadowColor: Colors.blue.withOpacity(0.3),
+                      elevation: 6,
                     ),
-                    child: auth.isLoading
-                        ? const SizedBox(
-                            width: 24,
-                            height: 24,
-                            child: CircularProgressIndicator(
-                              color: Colors.white,
-                              strokeWidth: 3,
-                            ),
-                          )
-                        : const Text(
-                            "Se connecter",
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                            ),
-                          ),
-                  ),
-                ),
-
-                // Error Message
-                if (auth.error != null)
-                  Container(
-                    margin: const EdgeInsets.only(top: 20),
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.red.shade50,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.red.shade200),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.error_outline,
-                          color: Colors.red,
+                    child: Ink(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [primaryColor, accentColor],
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            auth.error!,
-                            style: const TextStyle(
-                              color: Colors.red,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                      ],
+                        borderRadius:
+                            BorderRadius.all(Radius.circular(15)),
+                      ),
+                      child: Container(
+                        alignment: Alignment.center,
+                        child: auth.isLoading
+                            ? const CircularProgressIndicator(
+                                color: Colors.white,
+                              )
+                            : const Text(
+                                "تسجيل الدخول",
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                              ),
+                      ),
                     ),
                   ),
-
-                const SizedBox(height: 40),
-
-                // Divider
-                Row(
-                  children: [
-                    Expanded(
-                      child: Divider(
-                        color: Colors.grey.shade300,
-                        thickness: 1,
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Text(
-                        "Ou",
-                        style: TextStyle(
-                          color: Colors.grey.shade600,
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: Divider(
-                        color: Colors.grey.shade300,
-                        thickness: 1,
-                      ),
-                    ),
-                  ],
                 ),
 
                 const SizedBox(height: 30),
 
-                // Register Button
+                const Text("أو"),
+
+                const SizedBox(height: 20),
+
+                // إنشاء حساب
                 SizedBox(
                   width: double.infinity,
-                  height: 56,
+                  height: 55,
                   child: OutlinedButton(
                     onPressed: () {
                       Navigator.pushNamed(context, '/register');
                     },
                     style: OutlinedButton.styleFrom(
-                      side: BorderSide(color: Colors.blue.shade300, width: 2),
+                      side: const BorderSide(color: primaryColor, width: 2),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(15),
                       ),
                     ),
                     child: const Text(
-                      "Créer un compte",
+                      "إنشاء حساب جديد",
                       style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.blue,
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                        color: primaryColor,
                       ),
                     ),
                   ),
                 ),
 
-                const SizedBox(height: 20),
-
-                // Terms and Conditions
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Text(
-                    "En vous connectant, vous acceptez nos conditions d'utilisation et notre politique de confidentialité",
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey.shade600,
-                      height: 1.5,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
+                const SizedBox(height: 30),
               ],
             ),
           ),
@@ -390,5 +259,50 @@ class LoginScreen extends StatelessWidget {
       ),
     );
   }
-}
 
+  Widget _buildTextField({
+    required TextEditingController controller,
+    required String hint,
+    required IconData icon,
+    bool isPassword = false,
+  }) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(15),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.1),
+            blurRadius: 15,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: TextField(
+        controller: controller,
+        obscureText: isPassword ? obscurePassword : false,
+        textAlign: TextAlign.right,
+        decoration: InputDecoration(
+          hintText: hint,
+          prefixIcon: Icon(icon, color: primaryColor),
+          suffixIcon: isPassword
+              ? IconButton(
+                  icon: Icon(
+                    obscurePassword
+                        ? Icons.visibility_off
+                        : Icons.visibility,
+                  ),
+                  onPressed: () {
+                    setState(() {
+                      obscurePassword = !obscurePassword;
+                    });
+                  },
+                )
+              : null,
+          border: InputBorder.none,
+          contentPadding: const EdgeInsets.all(18),
+        ),
+      ),
+    );
+  }
+}

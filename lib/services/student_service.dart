@@ -28,14 +28,18 @@ class StudentService {
 
   // ========== MÉTHODES DE BASE ==========
 
-  Future<void> addStudent(StudentModel student) async {
-    try {
-      await _db.collection('students').add(student.toMap());
-      print('✅ تم إضافة الطالب: ${student.name}');
-    } catch (e) {
-      print('❌ خطأ في إضافة الطالب: $e');
-    }
+  Future<String> addStudent(StudentModel student) async {
+  try {
+    final docRef =
+        await _db.collection('students').add(student.toMap());
+
+    print('✅ تم إضافة الطالب: ${student.name}');
+    return docRef.id; // 🔥 نرجع الـ ID
+  } catch (e) {
+    print('❌ خطأ في إضافة الطالب: $e');
+    rethrow;
   }
+}
 
   Future<List<StudentModel>> getStudentsByMahdara(String mahdaraId) async {
     try {
@@ -82,10 +86,44 @@ class StudentService {
     }
   }
 
+  // ✅ Méthode de suppression modifiée pour décrémenter le compteur
   Future<void> deleteStudent(String studentId) async {
     try {
-      await _db.collection('students').doc(studentId).delete();
-      print('✅ Étudiant supprimé: $studentId');
+      // 1. Récupérer l'étudiant pour obtenir sa mahdaraId
+      final studentDoc = await _db.collection('students').doc(studentId).get();
+      
+      if (!studentDoc.exists) {
+        print('❌ Étudiant non trouvé');
+        return;
+      }
+      
+      final studentData = studentDoc.data() as Map<String, dynamic>;
+      final mahdaraId = studentData['mahdaraId'] as String;
+
+      // 2. Commencer une transaction pour garantir la cohérence
+      await _db.runTransaction((transaction) async {
+        // Lire l'étudiant dans la transaction
+        final studentSnapshot = await transaction.get(studentDoc.reference);
+        if (!studentSnapshot.exists) return;
+
+        // Lire la mahdara dans la transaction
+        final mahdaraRef = _db.collection('mahdaras').doc(mahdaraId);
+        final mahdaraSnapshot = await transaction.get(mahdaraRef);
+        
+        if (!mahdaraSnapshot.exists) return;
+
+        // 3. Supprimer l'étudiant
+        transaction.delete(studentDoc.reference);
+
+        // 4. Décrémenter le compteur studentsCount
+        final currentCount = mahdaraSnapshot.data()?['studentsCount'] ?? 0;
+        transaction.update(mahdaraRef, {
+          'studentsCount': (currentCount as int) - 1,
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+      });
+
+      print('✅ Étudiant supprimé et compteur mis à jour: $studentId');
     } catch (e) {
       print('❌ خطأ في حذف الطالب: $e');
       rethrow;

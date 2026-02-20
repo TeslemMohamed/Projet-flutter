@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:projet_flutter/screens/login_screen.dart';
 import 'package:projet_flutter/screens/parent/teacher_payments_screen.dart';
 import 'package:provider/provider.dart';
 import '../../model/student_model.dart';
@@ -14,18 +15,39 @@ class TeacherStudentsScreen extends StatefulWidget {
   State<TeacherStudentsScreen> createState() => _TeacherStudentsScreenState();
 }
 
-class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
-  // Constantes
-  static const Color primaryColor = Color(0xFF4F46E5);
-  static const Color accentColor = Color(0xFF818CF8);
-  static const Color backgroundColor = Color(0xFFF5F7FA);
+class _TeacherStudentsScreenState extends State<TeacherStudentsScreen>
+    with SingleTickerProviderStateMixin {
+  // Constantes - Palette améliorée
+  static const Color primaryColor = Color(0xFF6366F1);
+  static const Color secondaryColor = Color(0xFF8B5CF6);
+  static const Color accentColor = Color(0xFFA78BFA);
+  static const Color backgroundColor = Color(0xFFF8FAFC);
+  static const Color surfaceColor = Colors.white;
+  static const Color textPrimary = Color(0xFF1E293B);
+  static const Color textSecondary = Color(0xFF64748B);
   
   // Variables d'état
   bool _showSurahDetails = false;
+  late AnimationController _animationController;
 
   // Services
   final StudentService _studentService = StudentService();
   final MahdaraService _mahdaraService = MahdaraService();
+
+  @override
+  void initState() {
+    super.initState();
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+    );
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
 
   // Méthodes utilitaires
   String _getTodayDate() {
@@ -60,7 +82,7 @@ class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
     setState(() {});
   }
 
-  // ==================== DIALOGUES ====================
+  // ==================== DIALOGUES AMÉLIORÉS ====================
   void _showConfirmationDialog({
     required String title,
     required IconData icon,
@@ -70,39 +92,85 @@ class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
   }) {
     showDialog(
       context: context,
-      builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: iconColor.withOpacity(0.1),
-                shape: BoxShape.circle,
+      builder: (_) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        elevation: 0,
+        backgroundColor: Colors.transparent,
+        child: Container(
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: surfaceColor,
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.grey.withOpacity(0.2),
+                blurRadius: 20,
+                offset: const Offset(0, 10),
               ),
-              child: Icon(icon, color: iconColor, size: 32),
-            ),
-            const SizedBox(height: 16),
-            Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-          ],
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: iconColor.withOpacity(0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, color: iconColor, size: 32),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: textPrimary,
+                ),
+              ),
+              const SizedBox(height: 16),
+              DefaultTextStyle(
+                style: TextStyle(color: textSecondary, height: 1.5),
+                child: content,
+              ),
+              const SizedBox(height: 24),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      style: TextButton.styleFrom(
+                        foregroundColor: textSecondary,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                      ),
+                      child: const Text("إلغاء", style: TextStyle(fontSize: 16)),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: iconColor,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                      ),
+                      onPressed: onConfirm,
+                      child: const Text("تأكيد", style: TextStyle(fontSize: 16)),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
-        content: content,
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            style: TextButton.styleFrom(foregroundColor: Colors.grey),
-            child: const Text("إلغاء"),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: iconColor,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-            onPressed: onConfirm,
-            child: const Text("تأكيد"),
-          ),
-        ],
       ),
     );
   }
@@ -110,10 +178,14 @@ class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
   void _showSnackBar(String message, Color color) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
+        content: Text(
+          message,
+          style: const TextStyle(fontWeight: FontWeight.w500),
+        ),
         backgroundColor: color,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        margin: const EdgeInsets.all(16),
       ),
     );
   }
@@ -125,14 +197,34 @@ class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
 
     _showConfirmationDialog(
       title: "تهيئة جميع الطلاب",
-      icon: Icons.batch_prediction,
-      iconColor: Colors.orange,
+      icon: Icons.auto_awesome,
+      iconColor: secondaryColor,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text("عدد الطلاب: ${students.length}"),
-          const SizedBox(height: 8),
-          const Text("سيتم تهيئة 10 سور لكل طالب", style: TextStyle(color: Colors.grey)),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: secondaryColor.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.people, color: secondaryColor, size: 18),
+                const SizedBox(width: 8),
+                Text(
+                  "${students.length} طالب",
+                  style: TextStyle(color: secondaryColor, fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            "سيتم تهيئة $totalSurahs سور لكل طالب",
+            style: const TextStyle(color: textSecondary),
+          ),
         ],
       ),
       onConfirm: () async {
@@ -158,10 +250,10 @@ class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
     _showConfirmationDialog(
       title: "تهيئة ${student.name}",
       icon: Icons.playlist_add,
-      iconColor: Colors.orange,
-      content: const Text(
-        "سيتم تهيئة 10 سور لهذا الطالب",
-        style: TextStyle(color: Colors.grey),
+      iconColor: secondaryColor,
+      content: Text(
+        "سيتم تهيئة $totalSurahs سور",
+        style: const TextStyle(color: textSecondary),
       ),
       onConfirm: () async {
         await _studentService.initializeSurahs(student.id, totalSurahs);
@@ -186,28 +278,45 @@ class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(todayFormatted, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-          const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.grey[100],
-              borderRadius: BorderRadius.circular(12),
+              color: Colors.green.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Text(
+              todayFormatted,
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
+                color: Colors.green,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.grey[50],
+              borderRadius: BorderRadius.circular(16),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(Icons.people, color: primaryColor),
                 const SizedBox(width: 8),
-                Text("${students.length} طالب", style: const TextStyle(fontSize: 16)),
+                Text(
+                  "${students.length} طالب",
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                ),
               ],
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           const Text(
             "سيتم تسجيل حضور جميع الطلاب وتحديث نسبة التقدم (+2% لكل طالب)",
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.grey),
+            style: TextStyle(color: textSecondary),
           ),
         ],
       ),
@@ -217,6 +326,7 @@ class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
         if (context.mounted) {
           Navigator.pop(context);
           _refreshList();
+          _showSnackBar('✅ تم تسجيل حضور ${students.length} طالب', Colors.green);
         }
       },
     );
@@ -227,107 +337,140 @@ class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
     showDialog(
       context: context,
       builder: (_) => Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        elevation: 0,
+        backgroundColor: Colors.transparent,
         child: Container(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: surfaceColor,
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.grey.withOpacity(0.2),
+                blurRadius: 20,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: student.levelColor.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(Icons.menu_book, color: student.levelColor),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      "تقدم الطالب في السور",
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                ],
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: student.levelColor.withOpacity(0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(Icons.menu_book, color: student.levelColor, size: 32),
               ),
-              const Divider(height: 24),
+              const SizedBox(height: 16),
+              Text(
+                "تقدم ${student.name} في السور",
+                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 20),
               
               Container(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: Colors.grey[50],
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(20),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    Column(
-                      children: [
-                        Icon(Icons.menu_book, size: 20, color: primaryColor),
-                        const SizedBox(height: 4),
-                        Text("${student.totalSurahs}", style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                        const Text("المجموع", style: TextStyle(fontSize: 10, color: Colors.grey)),
-                      ],
+                    _buildStatItem(
+                      icon: Icons.menu_book,
+                      value: "${student.totalSurahs}",
+                      label: "المجموع",
+                      color: primaryColor,
                     ),
-                    Column(
-                      children: [
-                        Icon(Icons.check_circle, size: 20, color: Colors.green),
-                        const SizedBox(height: 4),
-                        Text("${student.memorizedSurahs}", style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                        const Text("محفوظة", style: TextStyle(fontSize: 10, color: Colors.grey)),
-                      ],
+                    Container(width: 1, height: 30, color: Colors.grey[300]),
+                    _buildStatItem(
+                      icon: Icons.check_circle,
+                      value: "${student.memorizedSurahs}",
+                      label: "محفوظة",
+                      color: Colors.green,
                     ),
-                    Column(
-                      children: [
-                        Icon(Icons.pending, size: 20, color: Colors.orange),
-                        const SizedBox(height: 4),
-                        Text("${student.remainingSurahs}", style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                        const Text("متبقية", style: TextStyle(fontSize: 10, color: Colors.grey)),
-                      ],
+                    Container(width: 1, height: 30, color: Colors.grey[300]),
+                    _buildStatItem(
+                      icon: Icons.pending,
+                      value: "${student.remainingSurahs}",
+                      label: "متبقية",
+                      color: Colors.orange,
                     ),
                   ],
                 ),
               ),
               
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
               
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('نسبة التقدم', style: TextStyle(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 8),
-                  LinearProgressIndicator(
-                    value: student.surahProgressPercentage / 100,
-                    backgroundColor: Colors.grey[200],
-                    color: student.levelColor,
-                    minHeight: 8,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('نسبة التقدم', style: TextStyle(fontWeight: FontWeight.w600)),
+                      Text(
+                        '${student.surahProgressPercentage.toStringAsFixed(1)}%',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: student.levelColor,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 4),
-                  Text('${student.surahProgressPercentage.toStringAsFixed(1)}%', style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                  const SizedBox(height: 8),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: LinearProgressIndicator(
+                      value: student.surahProgressPercentage / 100,
+                      backgroundColor: Colors.grey[200],
+                      color: student.levelColor,
+                      minHeight: 10,
+                    ),
+                  ),
                 ],
               ),
               
-              const SizedBox(height: 16),
+              const SizedBox(height: 24),
               
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: student.levelColor,
                   foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  minimumSize: const Size(double.infinity, 45),
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  minimumSize: const Size(double.infinity, 50),
                 ),
                 onPressed: () {
                   Navigator.pop(context);
                   _showUpdateSurahsDialog(context, student);
                 },
-                child: const Text("تحديث السور المحفوظة"),
+                child: const Text("تحديث السور المحفوظة", style: TextStyle(fontSize: 16)),
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildStatItem({
+    required IconData icon,
+    required String value,
+    required String label,
+    required Color color,
+  }) {
+    return Column(
+      children: [
+        Icon(icon, size: 20, color: color),
+        const SizedBox(height: 4),
+        Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+        Text(label, style: const TextStyle(fontSize: 11, color: textSecondary)),
+      ],
     );
   }
 
@@ -346,41 +489,53 @@ class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
       context: context,
       builder: (_) => StatefulBuilder(
         builder: (context, setState) => Dialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+          elevation: 0,
+          backgroundColor: Colors.transparent,
           child: Container(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: surfaceColor,
+              borderRadius: BorderRadius.circular(28),
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(8),
+                      padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: student.levelColor.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                       child: Icon(Icons.edit_note, color: student.levelColor),
                     ),
                     const SizedBox(width: 12),
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         "تحديث السور المحفوظة",
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ],
                 ),
                 const Divider(height: 24),
                 
-                SizedBox(
+                Container(
                   height: 300,
-                  child: ListView.builder(
+                  decoration: BoxDecoration(
+                    color: Colors.grey[50],
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: ListView.separated(
+                    padding: const EdgeInsets.all(8),
                     itemCount: surahs.length,
+                    separatorBuilder: (_, __) => const Divider(height: 1, indent: 16, endIndent: 16),
                     itemBuilder: (context, index) {
                       final surah = surahs[index];
                       return CheckboxListTile(
-                        title: Text(surah),
+                        title: Text(surah, style: const TextStyle(fontWeight: FontWeight.w500)),
                         value: selectedSurahs[surah],
                         onChanged: (value) {
                           setState(() {
@@ -388,12 +543,14 @@ class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
                           });
                         },
                         activeColor: student.levelColor,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 8),
                       );
                     },
                   ),
                 ),
                 
-                const SizedBox(height: 16),
+                const SizedBox(height: 20),
                 
                 Row(
                   children: [
@@ -401,8 +558,9 @@ class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
                       child: TextButton(
                         onPressed: () => Navigator.pop(context),
                         style: TextButton.styleFrom(
-                          foregroundColor: Colors.grey,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          foregroundColor: textSecondary,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                         ),
                         child: const Text("إلغاء"),
                       ),
@@ -413,8 +571,9 @@ class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: student.levelColor,
                           foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                          padding: const EdgeInsets.symmetric(vertical: 14),
                         ),
                         onPressed: () async {
                           for (var entry in selectedSurahs.entries) {
@@ -449,21 +608,27 @@ class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
     showDialog(
       context: context,
       builder: (_) => Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        elevation: 0,
+        backgroundColor: Colors.transparent,
         child: Container(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: surfaceColor,
+            borderRadius: BorderRadius.circular(28),
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: primaryColor.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(16),
                     ),
-                    child: Icon(Icons.edit_note, color: primaryColor),
+                    child: const Icon(Icons.edit_note, color: primaryColor),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -486,14 +651,18 @@ class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
                       hintText: "85",
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(color: Colors.grey[300]!),
+                      ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(16),
                         borderSide: const BorderSide(color: primaryColor, width: 2),
                       ),
                       suffixText: "%",
                       filled: true,
                       fillColor: Colors.grey[50],
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                     ),
                   ),
                 ],
@@ -512,14 +681,18 @@ class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
                     maxLength: 100,
                     decoration: InputDecoration(
                       hintText: "أضف ملاحظة خاصة...",
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(color: Colors.grey[300]!),
+                      ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(16),
                         borderSide: const BorderSide(color: primaryColor, width: 2),
                       ),
                       filled: true,
                       fillColor: Colors.grey[50],
                       counterText: "",
+                      contentPadding: const EdgeInsets.all(16),
                     ),
                   ),
                 ],
@@ -533,8 +706,9 @@ class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
                     child: TextButton(
                       onPressed: () => Navigator.pop(context),
                       style: TextButton.styleFrom(
-                        foregroundColor: Colors.grey,
-                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        foregroundColor: textSecondary,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                       ),
                       child: const Text("إلغاء"),
                     ),
@@ -545,8 +719,9 @@ class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: primaryColor,
                         foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
                       onPressed: () async {
                         final newProgress = int.tryParse(progressController.text) ?? 0;
@@ -585,6 +760,7 @@ class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
       builder: (context, snapshot) {
         if (!snapshot.hasData) {
           return const Scaffold(
+            backgroundColor: backgroundColor,
             body: Center(
               child: CircularProgressIndicator(
                 color: primaryColor,
@@ -606,7 +782,7 @@ class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(20),
+                    padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
                       color: primaryColor.withOpacity(0.1),
                       shape: BoxShape.circle,
@@ -614,7 +790,10 @@ class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
                     child: Icon(Icons.school_outlined, size: 80, color: primaryColor.withOpacity(0.5)),
                   ),
                   const SizedBox(height: 24),
-                  Text("لا توجد محضرة مرتبطة بك", style: TextStyle(fontSize: 18, color: Colors.grey[700], fontWeight: FontWeight.w500)),
+                  Text(
+                    "لا توجد محضرة مرتبطة بك",
+                    style: TextStyle(fontSize: 18, color: textSecondary, fontWeight: FontWeight.w500),
+                  ),
                   const SizedBox(height: 16),
                   ElevatedButton.icon(
                     onPressed: _refreshList,
@@ -623,7 +802,9 @@ class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: primaryColor,
                       foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                     ),
                   ),
                 ],
@@ -642,58 +823,60 @@ class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
             centerTitle: true,
             title: Column(
               children: [
-                Text(mahdara.name, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 20)),
-                const SizedBox(height: 2),
-                Text(_formatDateFr(DateTime.now()), style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                Text(
+                  mahdara.name,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                    fontSize: 20,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  _formatDateFr(DateTime.now()),
+                  style: const TextStyle(color: Colors.white70, fontSize: 12),
+                ),
               ],
             ),
             leading: Container(
-              margin: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: IconButton(
-                icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
-                onPressed: () => Navigator.pop(context),
-              ),
-            ),
+  margin: const EdgeInsets.all(8),
+  decoration: BoxDecoration(
+    color: Colors.white.withOpacity(0.2),
+    borderRadius: BorderRadius.circular(14),
+  ),
+  child: IconButton(
+    icon: const Icon(Icons.logout, color: Colors.white),
+    onPressed: () async {
+      // تسجيل الخروج من الـ Provider
+      await context.read<AuthProvider>().logout();
+
+      // الانتقال إلى صفحة تسجيل الدخول
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => LoginScreen()),
+        (route) => false,
+      );
+    },
+  ),
+),
             actions: [
-              Container(
-                margin: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: IconButton(
-                  icon: Icon(_showSurahDetails ? Icons.menu_book : Icons.auto_stories, color: Colors.white),
-                  onPressed: () => setState(() => _showSurahDetails = !_showSurahDetails),
-                  tooltip: _showSurahDetails ? 'إخفاء تفاصيل السور' : 'عرض تفاصيل السور',
-                ),
+              _buildAppBarAction(
+                icon: _showSurahDetails ? Icons.menu_book : Icons.auto_stories,
+                onPressed: () {
+                  setState(() => _showSurahDetails = !_showSurahDetails);
+                  _showSurahDetails ? _animationController.forward() : _animationController.reverse();
+                },
+                tooltip: _showSurahDetails ? 'إخفاء تفاصيل السور' : 'عرض تفاصيل السور',
               ),
-              Container(
-                margin: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: IconButton(
-                  icon: const Icon(Icons.batch_prediction, color: Colors.white),
-                  onPressed: () => _initializeAllStudents(mahdara.id),
-                  tooltip: 'تهيئة جميع الطلاب',
-                ),
+              _buildAppBarAction(
+                icon: Icons.auto_awesome,
+                onPressed: () => _initializeAllStudents(mahdara.id),
+                tooltip: 'تهيئة جميع الطلاب',
               ),
-              Container(
-                margin: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: IconButton(
-                  icon: const Icon(Icons.check_circle, color: Colors.white),
-                  onPressed: () => _showBulkAttendanceDialog(mahdara.id),
-                  tooltip: 'تسجيل حضور للجميع',
-                ),
+              _buildAppBarAction(
+                icon: Icons.check_circle,
+                onPressed: () => _showBulkAttendanceDialog(mahdara.id),
+                tooltip: 'تسجيل حضور للجميع',
               ),
             ],
           ),
@@ -712,7 +895,7 @@ class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(20),
+                        padding: const EdgeInsets.all(24),
                         decoration: BoxDecoration(
                           color: primaryColor.withOpacity(0.1),
                           shape: BoxShape.circle,
@@ -720,7 +903,10 @@ class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
                         child: Icon(Icons.school_outlined, size: 80, color: primaryColor.withOpacity(0.5)),
                       ),
                       const SizedBox(height: 24),
-                      Text("لا يوجد طلاب مسجلين", style: TextStyle(fontSize: 18, color: Colors.grey[700], fontWeight: FontWeight.w500)),
+                      Text(
+                        "لا يوجد طلاب مسجلين",
+                        style: TextStyle(fontSize: 18, color: textSecondary, fontWeight: FontWeight.w500),
+                      ),
                       const SizedBox(height: 16),
                       ElevatedButton.icon(
                         onPressed: _refreshList,
@@ -729,7 +915,9 @@ class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: primaryColor,
                           foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                         ),
                       ),
                     ],
@@ -756,7 +944,26 @@ class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
     );
   }
 
-  // ==================== CARTE ÉTUDIANT ====================
+  Widget _buildAppBarAction({
+    required IconData icon,
+    required VoidCallback onPressed,
+    required String tooltip,
+  }) {
+    return Container(
+      margin: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.2),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: IconButton(
+        icon: Icon(icon, color: Colors.white, size: 22),
+        onPressed: onPressed,
+        tooltip: tooltip,
+      ),
+    );
+  }
+
+  // ==================== CARTE ÉTUDIANT AMÉLIORÉE ====================
   Widget _buildStudentCard(StudentModel student) {
     final progress = student.progress;
     final progressColor = _getProgressColor(progress);
@@ -769,348 +976,262 @@ class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
     final hasSurahInfo = student.totalSurahs > 0;
     final surahProgressPercentage = student.surahProgressPercentage.round();
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
-            spreadRadius: 1,
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Card(
-        elevation: 0,
-        color: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [primaryColor, accentColor],
-                      ),
-                    ),
-                    child: CircleAvatar(
-                      radius: 30,
-                      backgroundColor: Colors.transparent,
-                      child: Text(
-                        student.name.isNotEmpty ? student.name[0].toUpperCase() : "?",
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 24),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Text(
-                                student.name,
-                                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black87),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            if (hasSurahInfo)
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: student.levelColor.withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(color: student.levelColor.withOpacity(0.3), width: 1),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(Icons.auto_awesome, size: 12, color: student.levelColor),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      student.calculatedLevel,
-                                      style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: student.levelColor),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                          ],
+    return TweenAnimationBuilder(
+      tween: Tween<double>(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.easeOutQuad,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 16),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey.withOpacity(0.1),
+              spreadRadius: 1,
+              blurRadius: 15,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Card(
+          elevation: 0,
+          color: surfaceColor,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          child: Padding(
+            padding: const EdgeInsets.all(18.0),
+            child: Column(
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [primaryColor, secondaryColor],
                         ),
-                        const SizedBox(height: 8),
-                        
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: attendanceRate >= 75 ? Colors.green.withOpacity(0.1) : attendanceRate >= 50 ? Colors.orange.withOpacity(0.1) : Colors.red.withOpacity(0.1),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    Icons.analytics,
-                                    size: 12,
-                                    color: attendanceRate >= 75 ? Colors.green[700] : attendanceRate >= 50 ? Colors.orange[700] : Colors.red[700],
-                                  ),
-                                  const SizedBox(width: 2),
-                                  Text(
-                                    "$attendanceRate%",
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.bold,
-                                      color: attendanceRate >= 75 ? Colors.green[700] : attendanceRate >= 50 ? Colors.orange[700] : Colors.red[700],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            
-                            if (hasSurahInfo)
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                decoration: BoxDecoration(
-                                  color: surahProgressPercentage >= 70 ? Colors.green.withOpacity(0.1) : surahProgressPercentage >= 40 ? Colors.blue.withOpacity(0.1) : Colors.orange.withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      Icons.menu_book,
-                                      size: 12,
-                                      color: surahProgressPercentage >= 70 ? Colors.green[700] : surahProgressPercentage >= 40 ? Colors.blue[700] : Colors.orange[700],
-                                    ),
-                                    const SizedBox(width: 2),
-                                    Text(
-                                      "$surahProgressPercentage%",
-                                      style: TextStyle(
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.bold,
-                                        color: surahProgressPercentage >= 70 ? Colors.green[700] : surahProgressPercentage >= 40 ? Colors.blue[700] : Colors.orange[700],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                          ],
-                        ),
-                        
-                        const SizedBox(height: 12),
-                        
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Stack(
-                                children: [
-                                  ClipRRect(
-                                    borderRadius: BorderRadius.circular(8),
-                                    child: LinearProgressIndicator(
-                                      value: progress / 100,
-                                      backgroundColor: Colors.grey[200],
-                                      color: progressColor,
-                                      minHeight: 10,
-                                    ),
-                                  ),
-                                  Positioned(
-                                    left: progress >= 50 ? null : 0,
-                                    right: progress >= 50 ? 0 : null,
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                                      decoration: BoxDecoration(
-                                        color: progress >= 50 ? Colors.white : Colors.transparent,
-                                        borderRadius: BorderRadius.circular(4),
-                                      ),
-                                      child: Text(
-                                        "$progress%",
-                                        style: TextStyle(
-                                          fontSize: 8,
-                                          color: progress >= 50 ? progressColor : Colors.white,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        
-                        if (hasSurahInfo && _showSurahDetails) ...[
-                          const SizedBox(height: 8),
-                          Row(
-                            children: [
-                              const Text('السور:', style: TextStyle(fontSize: 10, color: Colors.grey)),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(4),
-                                  child: LinearProgressIndicator(
-                                    value: surahProgressPercentage / 100,
-                                    backgroundColor: Colors.grey[200],
-                                    color: student.levelColor,
-                                    minHeight: 6,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Text('$surahProgressPercentage%', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
-                            ],
+                        boxShadow: [
+                          BoxShadow(
+                            color: primaryColor.withOpacity(0.3),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
                           ),
                         ],
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              
-              const SizedBox(height: 12),
-              
-              Row(
-                children: [
-                  Expanded(
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: progressColor.withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(30),
+                      ),
+                      child: CircleAvatar(
+                        radius: 32,
+                        backgroundColor: Colors.transparent,
+                        child: Text(
+                          student.name.isNotEmpty ? student.name[0].toUpperCase() : "?",
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 28,
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
                             children: [
-                              Icon(Icons.auto_awesome, size: 14, color: progressColor),
-                              const SizedBox(width: 4),
-                              Text(
-                                autoMention,
-                                style: TextStyle(color: progressColor, fontWeight: FontWeight.w600, fontSize: 12),
+                              Expanded(
+                                child: Text(
+                                  student.name,
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                    color: textPrimary,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              if (hasSurahInfo)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: student.levelColor.withOpacity(0.1),
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(Icons.auto_awesome, size: 12, color: student.levelColor),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        student.calculatedLevel,
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.bold,
+                                          color: student.levelColor,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          
+                          Row(
+                            children: [
+                              _buildBadge(
+                                icon: Icons.analytics,
+                                value: "$attendanceRate%",
+                                color: attendanceRate >= 75 ? Colors.green : 
+                                       attendanceRate >= 50 ? Colors.orange : Colors.red,
+                              ),
+                              const SizedBox(width: 8),
+                              if (hasSurahInfo)
+                                _buildBadge(
+                                  icon: Icons.menu_book,
+                                  value: "$surahProgressPercentage%",
+                                  color: surahProgressPercentage >= 70 ? Colors.green :
+                                         surahProgressPercentage >= 40 ? Colors.blue : Colors.orange,
+                                ),
+                            ],
+                          ),
+                          
+                          const SizedBox(height: 14),
+                          
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          "التقدم العام",
+                                          style: TextStyle(fontSize: 11, color: textSecondary),
+                                        ),
+                                        Text(
+                                          "$progress%",
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.bold,
+                                            color: progressColor,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 4),
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(6),
+                                      child: LinearProgressIndicator(
+                                        value: progress / 100,
+                                        backgroundColor: Colors.grey[200],
+                                        color: progressColor,
+                                        minHeight: 8,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ],
                           ),
-                        ),
-                        
-                        if (hasCustomMention)
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: Colors.amber.withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(30),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
+                          
+                          if (hasSurahInfo && _showSurahDetails) ...[
+                            const SizedBox(height: 12),
+                            Row(
                               children: [
-                                const Icon(Icons.comment, size: 14, color: Colors.amber),
-                                const SizedBox(width: 4),
-                                ConstrainedBox(
-                                  constraints: const BoxConstraints(maxWidth: 100),
-                                  child: Text(
-                                    student.customMention!,
-                                    style: const TextStyle(color: Colors.amber, fontWeight: FontWeight.w500, fontSize: 12),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
+                                Text(
+                                  'السور:',
+                                  style: TextStyle(fontSize: 11, color: textSecondary),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(4),
+                                    child: LinearProgressIndicator(
+                                      value: surahProgressPercentage / 100,
+                                      backgroundColor: Colors.grey[200],
+                                      color: student.levelColor,
+                                      minHeight: 6,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  '$surahProgressPercentage%',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                    color: student.levelColor,
                                   ),
                                 ),
                               ],
                             ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  
-                  Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () async {
-                          await _studentService.markAttendance(student.id, today, !isPresentToday);
-                          _refreshList();
-                        },
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: isPresentToday ? Colors.green.withOpacity(0.1) : Colors.grey.withOpacity(0.05),
-                            borderRadius: BorderRadius.circular(30),
-                            border: Border.all(
-                              color: isPresentToday ? Colors.green.withOpacity(0.3) : Colors.grey.withOpacity(0.2),
-                              width: 1,
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                isPresentToday ? Icons.check_circle : Icons.radio_button_unchecked,
-                                color: isPresentToday ? Colors.green : Colors.grey,
-                                size: 20,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                isPresentToday ? "حاضر" : "غائب",
-                                style: TextStyle(
-                                  color: isPresentToday ? Colors.green : Colors.grey,
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                          ],
+                        ],
                       ),
-                      const SizedBox(width: 8),
-                      
-                      if (!hasSurahInfo)
-                        Container(
-                          decoration: BoxDecoration(
-                            color: Colors.orange.withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(30),
+                    ),
+                  ],
+                ),
+                
+                const SizedBox(height: 16),
+                
+                Row(
+                  children: [
+                    Expanded(
+                      child: Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          _buildMentionChip(
+                            label: autoMention,
+                            color: progressColor,
+                            icon: Icons.auto_awesome,
                           ),
-                          child: IconButton(
-                            icon: const Icon(Icons.playlist_add, color: Colors.orange, size: 20),
+                          if (hasCustomMention)
+                            _buildMentionChip(
+                              label: student.customMention!,
+                              color: Colors.amber,
+                              icon: Icons.comment,
+                            ),
+                        ],
+                      ),
+                    ),
+                    
+                    Row(
+                      children: [
+                        _buildActionButton(
+                          icon: isPresentToday ? Icons.check_circle : Icons.radio_button_unchecked,
+                          color: isPresentToday ? Colors.green : Colors.grey,
+                          label: isPresentToday ? "حاضر" : "غائب",
+                          onTap: () async {
+                            await _studentService.markAttendance(student.id, today, !isPresentToday);
+                            _refreshList();
+                          },
+                        ),
+                        const SizedBox(width: 8),
+                        
+                        if (!hasSurahInfo)
+                          _buildIconButton(
+                            icon: Icons.playlist_add,
+                            color: secondaryColor,
                             onPressed: () => _initializeSingleStudent(student),
-                            padding: const EdgeInsets.all(8),
-                            constraints: const BoxConstraints(),
                           ),
-                        ),
-                      
-                      if (hasSurahInfo)
-                        Container(
-                          decoration: BoxDecoration(
-                            color: student.levelColor.withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(30),
-                          ),
-                          child: IconButton(
-                            icon: Icon(Icons.menu_book, color: student.levelColor, size: 20),
+                        
+                        if (hasSurahInfo)
+                          _buildIconButton(
+                            icon: Icons.menu_book,
+                            color: student.levelColor,
                             onPressed: () => _showSurahDetailsDialog(context, student),
-                            padding: const EdgeInsets.all(8),
-                            constraints: const BoxConstraints(),
                           ),
-                        ),
-                      const SizedBox(width: 8),
-
-                      Container(
-                        decoration: BoxDecoration(
-                          color: Colors.teal.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        child: IconButton(
-                          icon: const Icon(Icons.attach_money, color: Colors.teal, size: 20),
+                        
+                        _buildIconButton(
+                          icon: Icons.attach_money,
+                          color: Colors.teal,
                           onPressed: () {
                             Navigator.push(
                               context,
@@ -1119,30 +1240,146 @@ class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
                               ),
                             );
                           },
-                          padding: const EdgeInsets.all(8),
-                          constraints: const BoxConstraints(),
                         ),
-                      ),
-                      
-                      Container(
-                        decoration: BoxDecoration(
-                          color: primaryColor.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        child: IconButton(
-                          icon: Icon(Icons.edit_outlined, color: primaryColor, size: 20),
+                        
+                        _buildIconButton(
+                          icon: Icons.edit_outlined,
+                          color: primaryColor,
                           onPressed: () => _showUpdateDialog(context, student),
-                          padding: const EdgeInsets.all(8),
-                          constraints: const BoxConstraints(),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ],
+                      ],
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
+      ),
+      builder: (context, double value, Widget? child) {
+        return Opacity(
+          opacity: value,
+          child: Transform.translate(
+            offset: Offset(0, 20 * (1 - value)),
+            child: child,
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildBadge({
+    required IconData icon,
+    required String value,
+    required Color color,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 11, color: color),
+          const SizedBox(width: 2),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMentionChip({
+    required String label,
+    required Color color,
+    required IconData icon,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 12, color: color),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              label,
+              style: TextStyle(
+                color: color,
+                fontWeight: FontWeight.w500,
+                fontSize: 11,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActionButton({
+    required IconData icon,
+    required Color color,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: color.withOpacity(0.1),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: color.withOpacity(0.2), width: 1),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: color, size: 16),
+            const SizedBox(width: 4),
+            Text(
+              label,
+              style: TextStyle(
+                color: color,
+                fontWeight: FontWeight.w600,
+                fontSize: 11,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildIconButton({
+    required IconData icon,
+    required Color color,
+    required VoidCallback onPressed,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(left: 4),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: IconButton(
+        icon: Icon(icon, color: color, size: 18),
+        onPressed: onPressed,
+        padding: const EdgeInsets.all(8),
+        constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+        splashRadius: 20,
       ),
     );
   }

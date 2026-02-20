@@ -5,9 +5,8 @@ import '../../provider/auth_provider.dart';
 import '../../services/student_service.dart';
 import '../../model/student_model.dart';
 import '../../services/mahdara_service.dart';
-import'language_screen.dart';
-import '../../services/localization_service.dart'; 
 import 'language_screen.dart';
+
 class ParentChildrenScreen extends StatefulWidget {
   const ParentChildrenScreen({super.key});
 
@@ -21,15 +20,338 @@ class _ParentChildrenScreenState extends State<ParentChildrenScreen> {
     setState(() {});
   }
 
+  // ==================== FONCTION DE SUPPRESSION ====================
+  Future<void> _deleteChild(StudentModel child) async {
+    final bool? confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        title: Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.red.shade50,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.warning_rounded,
+                color: Colors.red.shade400,
+                size: 40,
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              "تأكيد الحذف",
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
+        content: Text(
+          "هل أنت متأكد من حذف ${child.name}؟ لا يمكن التراجع عن هذا الإجراء.",
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 16),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            style: TextButton.styleFrom(
+              foregroundColor: Colors.grey,
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            ),
+            child: const Text(
+              "إلغاء",
+              style: TextStyle(fontSize: 16),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red.shade400,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            child: const Text(
+              "حذف",
+              style: TextStyle(fontSize: 16),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true) {
+      try {
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => const Center(
+            child: CircularProgressIndicator(),
+          ),
+        );
+
+        await StudentService().deleteStudent(child.id);
+
+        if (context.mounted) {
+          Navigator.pop(context);
+          _refreshData();
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text("✅ تم حذف ${child.name} بنجاح"),
+              backgroundColor: Colors.green,
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          );
+        }
+      } catch (e) {
+        if (context.mounted) {
+          Navigator.pop(context);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text("❌ حدث خطأ أثناء الحذف: $e"),
+              backgroundColor: Colors.red,
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          );
+        }
+      }
+    }
+  }
+
+  // ==================== FONCTION POUR AJOUTER UNE ABSENCE À UNE SOURATE ====================
+  Future<void> _addAbsenceToSurah(StudentModel student, String surahName) async {
+    final dateController = TextEditingController();
+    DateTime selectedDate = DateTime.now();
+
+    showDialog(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) => Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // En-tête
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: Colors.red.shade50,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(
+                        Icons.event_busy,
+                        color: Colors.red.shade700,
+                        size: 24,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        "تسجيل غياب لسورة $surahName",
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+
+                // Sélecteur de date
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade50,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    children: [
+                      const Text(
+                        "اختر تاريخ الغياب",
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.grey,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          IconButton(
+                            icon: const Icon(Icons.arrow_back_ios, size: 20),
+                            onPressed: () {
+                              setState(() {
+                                selectedDate = DateTime(
+                                  selectedDate.year,
+                                  selectedDate.month,
+                                  selectedDate.day - 1,
+                                );
+                              });
+                            },
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: Colors.grey.shade300),
+                            ),
+                            child: Text(
+                              "${selectedDate.day.toString().padLeft(2, '0')}/"
+                              "${selectedDate.month.toString().padLeft(2, '0')}/"
+                              "${selectedDate.year}",
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.arrow_forward_ios, size: 20),
+                            onPressed: () {
+                              setState(() {
+                                selectedDate = DateTime(
+                                  selectedDate.year,
+                                  selectedDate.month,
+                                  selectedDate.day + 1,
+                                );
+                              });
+                            },
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
+                // Champ pour les notes
+                TextField(
+                  controller: dateController,
+                  maxLines: 3,
+                  decoration: InputDecoration(
+                    labelText: "ملاحظات (اختياري)",
+                    hintText: "سبب الغياب...",
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(
+                        color: Colors.red.shade600,
+                        width: 2,
+                      ),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
+                // Boutons d'action
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: const Text(
+                          "إلغاء",
+                          style: TextStyle(fontSize: 16),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () async {
+                          // Ajouter l'absence dans l'historique de la sourate
+                          final notes = dateController.text.trim();
+                          final dateStr = "${selectedDate.day}/${selectedDate.month}/${selectedDate.year}";
+                          final absenceNote = notes.isNotEmpty 
+                              ? "غائب يوم $dateStr - $notes" 
+                              : "غائب يوم $dateStr";
+
+                          await StudentService().addReviewToSurah(
+                            student.id,
+                            surahName,
+                            notes: absenceNote,
+                          );
+
+                          if (context.mounted) {
+                            Navigator.pop(context);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text("✅ تم تسجيل الغياب لسورة $surahName"),
+                                backgroundColor: Colors.green,
+                                behavior: SnackBarBehavior.floating,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                            );
+                          }
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.red.shade600,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: const Text(
+                          "تسجيل الغياب",
+                          style: TextStyle(fontSize: 16),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final parentId = context.read<AuthProvider>().user!.uid;
 
     return Scaffold(
       appBar: AppBar(
-        
         title: const Text(
-          
           "أبنائي",
           style: TextStyle(
             fontWeight: FontWeight.bold,
@@ -39,28 +361,25 @@ class _ParentChildrenScreenState extends State<ParentChildrenScreen> {
         centerTitle: true,
         backgroundColor: Colors.transparent,
         elevation: 0,
-       actions: [
-  // Bouton de rafraîchissement
-  IconButton(
-    icon: const Icon(Icons.refresh, color: Colors.blue),
-    onPressed: _refreshData,
-    tooltip: "تحديث",
-  ),
-  
-  // Bouton de langue
-  IconButton(
-    icon: const Icon(Icons.language, color: Colors.blue),
-    onPressed: () {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => const LanguageScreen(),
-        ),
-      );
-    },
-    tooltip: "تغيير اللغة",
-  ),
-],
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh, color: Colors.blue),
+            onPressed: _refreshData,
+            tooltip: "تحديث",
+          ),
+          IconButton(
+            icon: const Icon(Icons.language, color: Colors.blue),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const LanguageScreen(),
+                ),
+              );
+            },
+            tooltip: "تغيير اللغة",
+          ),
+        ],
       ),
       body: Container(
         decoration: BoxDecoration(
@@ -151,21 +470,18 @@ class _ParentChildrenScreenState extends State<ParentChildrenScreen> {
 
               final children = snapshot.data!;
 
-              // حساب الإحصائيات
               final totalChildren = children.length;
               final averageProgress = children.isNotEmpty
                   ? (children.map((c) => c.progress).reduce((a, b) => a + b) ~/
                       children.length)
                   : 0;
               
-              // إجمالي السور المحفوظة
               final totalMemorizedSurahs = children.fold<int>(
                 0, (sum, child) => sum + child.memorizedSurahs
               );
 
               return Column(
                 children: [
-                  // إحصائيات
                   Container(
                     margin: const EdgeInsets.all(16),
                     padding: const EdgeInsets.all(16),
@@ -205,7 +521,6 @@ class _ParentChildrenScreenState extends State<ParentChildrenScreen> {
                     ),
                   ),
 
-                  // قائمة الأبناء
                   Expanded(
                     child: ListView.builder(
                       padding: const EdgeInsets.symmetric(
@@ -292,8 +607,8 @@ class _ParentChildrenScreenState extends State<ParentChildrenScreen> {
                 child: Column(
                   children: [
                     Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // رقم الترتيب
                         Container(
                           width: 36,
                           height: 36,
@@ -315,7 +630,6 @@ class _ParentChildrenScreenState extends State<ParentChildrenScreen> {
                         ),
                         const SizedBox(width: 12),
 
-                        // معلومات الطفل
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -356,11 +670,9 @@ class _ParentChildrenScreenState extends State<ParentChildrenScreen> {
                           ),
                         ),
 
-                        // Container pour le pourcentage et les sourates
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            // Pourcentage de progression
                             Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 12,
@@ -392,7 +704,6 @@ class _ParentChildrenScreenState extends State<ParentChildrenScreen> {
                               ),
                             ),
                             const SizedBox(height: 8),
-                            // Nombre de sourates
                             if (child.totalSurahs > 0)
                               Container(
                                 padding: const EdgeInsets.symmetric(
@@ -430,7 +741,6 @@ class _ParentChildrenScreenState extends State<ParentChildrenScreen> {
 
                     const SizedBox(height: 12),
 
-                    // شريط التقدم
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -455,35 +765,7 @@ class _ParentChildrenScreenState extends State<ParentChildrenScreen> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 20),
-
-ElevatedButton.icon(
-  style: ElevatedButton.styleFrom(
-    backgroundColor: Colors.blue,
-    minimumSize: const Size(double.infinity, 50),
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(12),
-    ),
-  ),
-  icon: const Icon(Icons.payments),
-  label: const Text(
-    "المدفوعات",
-    style: TextStyle(fontSize: 16),
-  ),
-  onPressed: () {
-    Navigator.pop(context); // غلق الـ BottomSheet
-    
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => StudentPaymentsScreen(
-          studentId: child.id,
-        ),
-      ),
-    );
-  },
-),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 4),
                         LinearProgressIndicator(
                           value: child.progress / 100,
                           minHeight: 10,
@@ -492,7 +774,6 @@ ElevatedButton.icon(
                           color: _getProgressColor(child.progress),
                         ),
                         
-                        // Barre de progression des sourates (si disponible)
                         if (child.totalSurahs > 0) ...[
                           const SizedBox(height: 8),
                           Row(
@@ -525,6 +806,59 @@ ElevatedButton.icon(
                             color: Colors.orange,
                           ),
                         ],
+
+                        const SizedBox(height: 12),
+
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            Container(
+                              decoration: BoxDecoration(
+                                color: Colors.red.shade50,
+                                borderRadius: BorderRadius.circular(30),
+                              ),
+                              child: IconButton(
+                                icon: Icon(
+                                  Icons.delete_outline_rounded,
+                                  color: Colors.red.shade400,
+                                  size: 20,
+                                ),
+                                onPressed: () => _deleteChild(child),
+                                padding: const EdgeInsets.all(8),
+                                constraints: const BoxConstraints(),
+                                tooltip: "حذف",
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            
+                            Container(
+                              decoration: BoxDecoration(
+                                color: Colors.blue.shade50,
+                                borderRadius: BorderRadius.circular(30),
+                              ),
+                              child: IconButton(
+                                icon: Icon(
+                                  Icons.payments,
+                                  color: Colors.blue.shade400,
+                                  size: 20,
+                                ),
+                                onPressed: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => StudentPaymentsScreen(
+                                        studentId: child.id,
+                                      ),
+                                    ),
+                                  );
+                                },
+                                padding: const EdgeInsets.all(8),
+                                constraints: const BoxConstraints(),
+                                tooltip: "المدفوعات",
+                              ),
+                            ),
+                          ],
+                        ),
                       ],
                     ),
                   ],
@@ -537,7 +871,6 @@ ElevatedButton.icon(
     );
   }
 
-  // دالة للحصول على اللون حسب النسبة
   Color _getProgressColor(int progress) {
     if (progress >= 80) return Colors.green;
     if (progress >= 50) return Colors.orange;
@@ -545,7 +878,6 @@ ElevatedButton.icon(
     return Colors.red;
   }
 
-  // دالة للحصول على الأيقونة حسب النسبة
   IconData _getProgressIcon(int progress) {
     if (progress >= 80) return Icons.emoji_events_rounded;
     if (progress >= 50) return Icons.trending_up_rounded;
@@ -553,7 +885,6 @@ ElevatedButton.icon(
     return Icons.warning_rounded;
   }
 
-  // دالة للحصول على الحالة حسب النسبة
   String _getProgressStatus(int progress) {
     if (progress >= 90) return "ممتاز";
     if (progress >= 80) return "جيد جداً";
@@ -563,12 +894,11 @@ ElevatedButton.icon(
     return "متدني";
   }
 
-  // دالة لعرض تفاصيل الطفل
   void _showChildDetails(
       BuildContext context, StudentModel child, String mahdaraName) {
     
-    // Obtenir les sourates récemment révisées
-    final recentReviews = child.getRecentlyReviewedSurahs(limit: 3);
+    final recentReviews = child.getRecentlyReviewedSurahs(limit: 5);
+    final allSurahs = child.getAllSurahs();
     
     showModalBottomSheet(
       context: context,
@@ -580,9 +910,9 @@ ElevatedButton.icon(
       isScrollControlled: true,
       builder: (context) {
         return DraggableScrollableSheet(
-          initialChildSize: 0.7,
+          initialChildSize: 0.9,
           minChildSize: 0.5,
-          maxChildSize: 0.9,
+          maxChildSize: 0.95,
           expand: false,
           builder: (context, scrollController) {
             return Container(
@@ -672,7 +1002,6 @@ ElevatedButton.icon(
                         
                         const Divider(height: 24),
                         
-                        // Section des sourates
                         const Text(
                           "تقدم السور",
                           style: TextStyle(
@@ -734,6 +1063,165 @@ ElevatedButton.icon(
                         
                         const SizedBox(height: 16),
                         
+                        // Liste de toutes les sourates avec option d'absence
+                        const Text(
+                          "السور",
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        
+                        ...allSurahs.map((surah) => Container(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.grey.shade50,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Column(
+                            children: [
+                              Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      color: surah.isMemorized
+                                          ? Colors.green.withOpacity(0.1)
+                                          : Colors.orange.withOpacity(0.1),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Icon(
+                                      surah.isMemorized ? Icons.check_circle : Icons.menu_book,
+                                      size: 16,
+                                      color: surah.isMemorized ? Colors.green : Colors.orange,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(
+                                      surah.name,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: surah.isMemorized
+                                          ? Colors.green.withOpacity(0.1)
+                                          : Colors.grey.withOpacity(0.1),
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Text(
+                                      surah.isMemorized ? "محفوظة" : "غير محفوظة",
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: surah.isMemorized ? Colors.green : Colors.grey,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              
+                              // Bouton pour ajouter une absence
+                              if (!surah.isMemorized) ...[
+                                const SizedBox(height: 8),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  children: [
+                                    TextButton.icon(
+                                      onPressed: () => _addAbsenceToSurah(child, surah.name),
+                                      icon: Icon(
+                                        Icons.event_busy,
+                                        size: 16,
+                                        color: Colors.red.shade400,
+                                      ),
+                                      label: Text(
+                                        "تسجيل غياب",
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: Colors.red.shade400,
+                                        ),
+                                      ),
+                                      style: TextButton.styleFrom(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 4,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                              
+                              // Afficher l'historique des absences si disponibles
+                              if (surah.history.isNotEmpty) ...[
+                                const SizedBox(height: 8),
+                                Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: Colors.grey.shade100,
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      const Text(
+                                        "السجل:",
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      ...surah.history.take(3).map((history) {
+                                        final isAbsence = history.notes?.contains('غائب') ?? false;
+                                        return Padding(
+                                          padding: const EdgeInsets.only(bottom: 4),
+                                          child: Row(
+                                            children: [
+                                              Icon(
+                                                isAbsence ? Icons.event_busy : Icons.history,
+                                                size: 12,
+                                                color: isAbsence ? Colors.red : Colors.blue,
+                                              ),
+                                              const SizedBox(width: 4),
+                                              Expanded(
+                                                child: Text(
+                                                  history.notes ?? history.action,
+                                                  style: TextStyle(
+                                                    fontSize: 11,
+                                                    color: isAbsence ? Colors.red : Colors.grey.shade700,
+                                                  ),
+                                                ),
+                                              ),
+                                              Text(
+                                                "${history.date.day}/${history.date.month}",
+                                                style: const TextStyle(
+                                                  fontSize: 10,
+                                                  color: Colors.grey,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        );
+                                      }),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        )),
+
+                        const SizedBox(height: 16),
+
                         // Dernières révisions
                         if (recentReviews.isNotEmpty) ...[
                           const Text(
@@ -812,8 +1300,30 @@ ElevatedButton.icon(
                           )),
                         ],
 
+                        const SizedBox(height: 16),
+
+                        Center(
+                          child: ElevatedButton.icon(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.red.shade400,
+                              foregroundColor: Colors.white,
+                              minimumSize: const Size(200, 50),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            icon: const Icon(Icons.delete_outline_rounded),
+                            label: const Text(
+                              "حذف الطفل",
+                              style: TextStyle(fontSize: 16),
+                            ),
+                            onPressed: () {
+                              Navigator.pop(context);
+                              _deleteChild(child);
+                            },
+                          ),
+                        ),
                       ],
-                      
                     ),
                   ),
                 ],

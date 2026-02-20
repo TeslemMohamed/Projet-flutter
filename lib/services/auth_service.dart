@@ -16,8 +16,8 @@ class AuthService {
   }) async {
     try {
       UserCredential cred = await _auth.createUserWithEmailAndPassword(
-        email: email,
-        password: password,
+        email: email.trim(),
+        password: password.trim(),
       );
 
       User user = cred.user!;
@@ -49,8 +49,8 @@ class AuthService {
   }) async {
     try {
       UserCredential cred = await _auth.signInWithEmailAndPassword(
-        email: email,
-        password: password,
+        email: email.trim(),
+        password: password.trim(),
       );
 
       User user = cred.user!;
